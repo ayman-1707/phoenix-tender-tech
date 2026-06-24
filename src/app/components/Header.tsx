@@ -52,6 +52,7 @@ export const Header: React.FC<HeaderProps> = ({
     { to: '/reviews', label: 'Reviews' },
     { to: '/about', label: 'About' },
     { to: '/contact', label: 'Contact' },
+    { to: "/admin", label: "Admin" },
     
   ];
 

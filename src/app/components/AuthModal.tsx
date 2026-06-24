@@ -19,13 +19,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, mode: ini
 const handleRegister = async (e: React.FormEvent) => {
   e.preventDefault();
 
-  console.log({
-    fullName,
-    company,
-    phone,
-    email,
-    password,
-  });
+
 
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -39,14 +33,12 @@ const handleRegister = async (e: React.FormEvent) => {
     },
   });
 
-  console.log("DATA:", data);
-  console.log("ERROR:", error);
+
 
   if (error) {
     alert(error.message);
   } else {
     alert("Registration successful!");
-    console.log(data);
     onClose();
   }
 };
@@ -60,8 +52,7 @@ const handleLogin = async (e: React.FormEvent) => {
     password,
   });
 
-  console.log("LOGIN DATA:", data);
-  console.log("LOGIN ERROR:", error);
+
 
   if (error) {
     alert(error.message);

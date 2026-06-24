@@ -57,7 +57,7 @@ export default function DashboardPage() {
     setSavedCount(data.length);
   }
 }
-    console.log(user);
+    
   };
 
   getUser();

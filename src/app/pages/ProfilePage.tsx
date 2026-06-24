@@ -47,14 +47,13 @@ export default function ProfilePage() {
       ...profile,
     });
 
-    console.log("Profile:", profile);
-console.log("User:", user);
+
 
 if (error) {
-  console.error(error);
+
   alert(error.message);
 } else {
-  console.log("Saved successfully");
+
   alert("Profile Saved Successfully 🎉");
 }
   }

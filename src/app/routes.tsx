@@ -20,6 +20,7 @@ import TrainingModulesPage from "./pages/TrainingModulesPage";
 import ReviewsPage from "./pages/ReviewsPage";
 import ApplicationsPage from "./pages/ApplicationsPage";
 import ProfilePage from "./pages/ProfilePage";
+import AdminPage from "./pages/AdminPage";
 
 export const router = createBrowserRouter([
   {
@@ -51,6 +52,10 @@ export const router = createBrowserRouter([
 {
   path: "/profile",
   Component: ProfilePage,
+},
+{
+  path: "/admin",
+  Component: AdminPage,
 },
     ],
   },
