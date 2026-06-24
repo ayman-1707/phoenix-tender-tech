@@ -8,6 +8,7 @@ export default function DashboardPage() {
   const [savedCount, setSavedCount] = useState(0);
   const [applicationCount, setApplicationCount] = useState(0);
   const [savedTenders, setSavedTenders] = useState<any[]>([]);
+  const [profile, setProfile] = useState<any>(null);
   const navigate = useNavigate();
   useEffect(() => {
   const getUser = async () => {
@@ -16,6 +17,18 @@ export default function DashboardPage() {
     } = await supabase.auth.getUser();
 
     setUser(user);
+      if (user) {
+       const { data: profileData } = await supabase
+       .from("profiles")
+       .select("*")
+      .eq("id", user.id)
+      .single();
+
+      if (profileData) {
+      setProfile(profileData);
+    }
+  }
+
     if (user) {
   // Saved Tenders Count
   const { count: savedCount } = await supabase
@@ -107,19 +120,19 @@ export default function DashboardPage() {
             <div className="space-y-3">
 
               <p>
-               <strong>Name:</strong> {user?.user_metadata?.full_name || "Not Available"}
+               <strong>Name:</strong> {profile?.full_name || "Not Added"}
               </p>
 
                <p>
-                <strong>Email:</strong> {user?.email || "Not Available"}
+                <strong>Email:</strong> {profile?.email || user?.email}
               </p>
 
               <p>
-                <strong>Company:</strong> {user?.user_metadata?.company || "Not Added"}
+                <strong>Company:</strong> {profile?.company || "Not Added"}
               </p>
 
               <p>
-               <strong>Phone:</strong> {user?.user_metadata?.phone || "Not Added"}
+               <strong>Phone:</strong> {profile?.phone || "Not Added"}
               </p>
             </div>
 
