@@ -1,6 +1,6 @@
 import { supabase } from '../../lib/supabase';
 import { User } from '@supabase/supabase-js';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from "react";
 import { Link, useLocation } from 'react-router';
 import { Mail, Facebook, Twitter, Linkedin, Instagram, LogIn, UserPlus, Menu, X } from 'lucide-react';
 import logoImg from "../../assets/logo.png";
@@ -17,6 +17,26 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [profile, setProfile] = useState<any>(null);
+
+  useEffect(() => {
+  async function loadProfile() {
+    if (!user) return;
+
+    const { data } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .single();
+
+    if (data) {
+      setProfile(data);
+    }
+  }
+
+  loadProfile();
+}, [user]);
 
   const isActive = (path: string) => {
     if (path === '/') return location.pathname === '/';
@@ -98,20 +118,63 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Auth Buttons + Mobile Hamburger */}
           <div className="flex items-center gap-2">
             {user ? (
-  <>
-    <span className="hidden sm:block text-sm font-semibold">
-      👋 {user.user_metadata?.full_name || user.email}
-    </span>
 
-    <button
-      onClick={async () => {
-        await supabase.auth.signOut();
-      }}
-      className="hidden sm:flex items-center gap-2 px-3 py-2 border border-white/30 rounded-lg hover:bg-red-500 transition-colors cursor-pointer text-sm"
-    >
-      Logout
-    </button>
-  </>
+<div className="relative hidden sm:block">
+  <button
+    onClick={() => setProfileMenuOpen(!profileMenuOpen)}
+    className="px-3 py-2 rounded-lg hover:bg-white/10 font-semibold"
+  >
+    👋 {profile?.full_name || user.email} ▼
+  </button>
+
+  {profileMenuOpen && (
+    <div className="absolute right-0 mt-2 w-56 bg-white text-black rounded-lg shadow-xl overflow-hidden z-50">
+
+      <Link
+        to="/dashboard"
+        onClick={() => setProfileMenuOpen(false)}
+        className="block px-4 py-3 hover:bg-gray-100"
+      >
+        📊 Dashboard
+      </Link>
+
+      <Link
+        to="/profile"
+        onClick={() => setProfileMenuOpen(false)}
+        className="block px-4 py-3 hover:bg-gray-100"
+      >
+        👤 My Profile
+      </Link>
+
+      <Link
+        to="/saved-tenders"
+        onClick={() => setProfileMenuOpen(false)}
+        className="block px-4 py-3 hover:bg-gray-100"
+      >
+        ❤️ Saved Tenders
+      </Link>
+
+      <Link
+        to="/applications"
+        onClick={() => setProfileMenuOpen(false)}
+        className="block px-4 py-3 hover:bg-gray-100"
+      >
+        📄 My Applications
+      </Link>
+
+      <button
+        onClick={async () => {
+          await supabase.auth.signOut();
+        }}
+        className="w-full text-left px-4 py-3 hover:bg-red-100 text-red-600"
+      >
+        🚪 Logout
+      </button>
+
+    </div>
+  )}
+</div>
+
 ) : (
   <>
     <button
