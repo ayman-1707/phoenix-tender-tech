@@ -37,6 +37,25 @@ export default function ApplicationsPage() {
 
     setLoading(false);
   };
+  const cancelApplication = async (id: string) => {
+  const { error } = await supabase
+    .from("applications")
+    .update({ status: "Cancelled" })
+    .eq("id", id);
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  setApplications((prev) =>
+    prev.map((app) =>
+      app.id === id ? { ...app, status: "Cancelled" } : app
+    )
+  );
+
+  alert("Application Cancelled");
+};
 
   if (loading) {
     return (
@@ -85,16 +104,30 @@ export default function ApplicationsPage() {
                   </p>
 
                   <p>
-                    <strong>Status:</strong>{" "}
-                    <span className="text-yellow-600 font-bold">
-                      {app.status}
-                    </span>
-                  </p>
+  <strong>Status:</strong>{" "}
+  <span
+    className={`font-bold ${
+      app.status === "Cancelled"
+        ? "text-red-600"
+        : "text-yellow-600"
+    }`}
+  >
+    {app.status}
+  </span>
+</p>
 
                   <p>
                     <strong>Applied On:</strong>{" "}
                     {new Date(app.created_at).toLocaleDateString()}
                   </p>
+                  {app.status !== "Cancelled" && (
+  <button
+    onClick={() => cancelApplication(app.id)}
+    className="mt-4 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg"
+  >
+    ❌ Cancel Application
+  </button>
+)}
                 </div>
               </div>
             ))}

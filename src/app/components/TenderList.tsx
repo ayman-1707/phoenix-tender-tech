@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
 import { supabase } from "../../lib/supabase";
@@ -17,50 +17,29 @@ interface Tender {
   department: string;
   location: string;
   deadline: string;
-  value: string;
+  amount: string;
   category: string;
+  description: string;
 }
 
-const MOCK_TENDERS: Tender[] = [
-  {
-    id: 'TND-2024-001',
-    title: 'Construction of Multi-Story Residential Complex in Navi Mumbai',
-    department: 'CIDCO - City and Industrial Development Corporation',
-    location: 'Maharashtra, India',
-    deadline: '28 Feb 2026',
-    value: '₹ 150.50 Cr',
-    category: 'Construction'
-  },
-  {
-    id: 'TND-2024-002',
-    title: 'Supply and Installation of Solar Power Plants in 50 District Hospitals',
-    department: 'National Health Mission',
-    location: 'Uttar Pradesh, India',
-    deadline: '05 Mar 2026',
-    value: '₹ 25.00 Cr',
-    category: 'Energy'
-  },
-  {
-    id: 'TND-2024-003',
-    title: 'Implementation of Enterprise Resource Planning (ERP) System',
-    department: 'Bharat Electronics Limited (BEL)',
-    location: 'Karnataka, India',
-    deadline: '12 Mar 2026',
-    value: '₹ 12.80 Cr',
-    category: 'IT Services'
-  },
-  {
-    id: 'TND-2024-004',
-    title: 'Maintenance and Cleaning Services for Metro Stations Phase II',
-    department: 'Delhi Metro Rail Corporation (DMRC)',
-    location: 'Delhi, India',
-    deadline: '20 Feb 2026',
-    value: '₹ 8.50 Cr',
-    category: 'Services'
-  }
-];
+
 
 export const TenderList: React.FC = () => {
+  const [tenders, setTenders] = useState<Tender[]>([]);
+  useEffect(() => {
+  async function loadTenders() {
+    const { data, error } = await supabase
+      .from("tenders")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (!error && data) {
+      setTenders(data);
+    }
+  }
+
+  loadTenders();
+}, []);
 const saveTender = async (tender: Tender) => {
   const {
     data: { user },
@@ -158,7 +137,7 @@ const saveTender = async (tender: Tender) => {
               </tr>
             </thead>
             <tbody style={{ borderTop: '1px solid #FFD4B8' }}>
-              {MOCK_TENDERS.map((tender, index) => (
+              {tenders.map((tender, index) => (
                 <motion.tr 
                   key={tender.id}
                   initial={{ opacity: 0, x: -10 }}
@@ -198,7 +177,7 @@ const saveTender = async (tender: Tender) => {
                     <div className="flex flex-col gap-1.5">
                       <div className="text-sm font-extrabold w-fit px-2 py-0.5 rounded"
                         style={{ background: '#D4F4E8', border: '1px solid #86EFAC', color: '#047857' }}>
-                        {tender.value}
+                        {tender.amount}
                       </div>
                       <div className="flex items-center gap-2 text-xs" style={{ color: '#8B4513' }}>
                         <MapPin size={14} style={{ color: '#FFA366' }} className="shrink-0" />
@@ -248,7 +227,7 @@ const saveTender = async (tender: Tender) => {
 
         {/* Mobile View (Cards) */}
         <div className="lg:hidden flex flex-col gap-6">
-          {MOCK_TENDERS.map((tender) => (
+          {tenders.map((tender) => (
             <Link 
               key={tender.id}
               to={`/tenders/${tender.id}`}
@@ -281,7 +260,7 @@ const saveTender = async (tender: Tender) => {
                 <div className="flex flex-col gap-1">
                   <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: '#8B4513' }}>Estimated Value</span>
                   <div className="text-xs font-extrabold" style={{ color: '#047857' }}>
-                    {tender.value}
+                    {tender.amount}
                   </div>
                 </div>
               </div>
